@@ -19,13 +19,25 @@ jobs:
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+          AWS_DEFAULT_REGION: us-east-1
           ATHENA_OUTPUT_BUCKET: ${{ secrets.ATHENA_OUTPUT_BUCKET }}
         run: node scripts/fetch-barnes-noble.js
+      - name: Validate record count
+        run: |
+          COUNT=$(node -e "const d=require('./data/barnes-noble.json');console.log(d.length)")
+          echo "Record count: $COUNT"
+          if [ "$COUNT" -lt 500 ]; then
+            echo "ERROR: Only $COUNT records — expected at least 500. Aborting."
+            exit 1
+          fi
+      - name: Update README count
+        run: |
+          COUNT=$(node -e "const d=require('./data/barnes-noble.json');console.log(d.length)")
+          sed -i "s/<!-- RECORD_COUNT_START -->.*<!-- RECORD_COUNT_END -->/<!-- RECORD_COUNT_START -->${COUNT}<!-- RECORD_COUNT_END -->/" README.md
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/barnes-noble.json
+          git add data/barnes-noble.json README.md
           git diff --staged --quiet || git commit -m "chore: refresh Barnes & Noble data $(date -u +%Y-%m-%d)"
           git push

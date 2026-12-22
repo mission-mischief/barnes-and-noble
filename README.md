@@ -4,7 +4,7 @@ Standalone data repo for [Mission Mischief](https://missionmischief.online) — 
 
 **Live data:** https://mission-mischief.github.io/barnes-and-noble/data/barnes-noble.json
 
-**Records:** <!-- RECORD_COUNT_START -->1016<!-- RECORD_COUNT_END -->
+**Records:** <!-- RECORD_COUNT_START -->1015<!-- RECORD_COUNT_END -->
 
 ---
 
